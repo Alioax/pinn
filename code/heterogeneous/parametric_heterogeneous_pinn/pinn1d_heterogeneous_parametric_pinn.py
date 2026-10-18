@@ -6,6 +6,9 @@ Single MLP on (x*, t*, CFL_1..CFL_4); PDE residual uses local piecewise CFL(x*).
 PDE: dC*/dt* + CFL(x*; u1..u4) dC*/dx* - Pe d2C*/dx*^2 = 0 on four zones (20+20+20+40 m).
 
 Edit the configuration block below, then run this file.
+
+Optimizer: L-BFGS (default, the June 2026 runs) or SOAP (--optimizer soap), with the
+same SOAP settings and stopping rule as the PINO script.
 """
 
 from __future__ import annotations
@@ -36,6 +39,7 @@ from parametric_pinn import (  # noqa: E402
     build_parametric_pinn,
 )
 from utils.comsol_4zones import list_parameter_combos, load_case  # noqa: E402
+from utils.soap import SOAP  # noqa: E402
 from utils.lhc_sampling import (  # noqa: E402
     TrainDesign,
     comsol_validation_u_grid,
@@ -75,7 +79,16 @@ activation_cls = nn.Tanh
 num_epochs_lbfgs = 1000
 lr_lbfgs = 0.1
 lbfgs_max_iter = 20
+lbfgs_history_size = 50
 early_stop_patience = 150
+
+# "lbfgs" (June 2026 runs) or "soap" (same settings as the PINO script)
+optimizer_mode = "lbfgs"
+num_epochs_soap = 25000
+soap_lr = 3e-3
+soap_betas = (0.95, 0.95)
+soap_weight_decay = 0.01
+soap_precond_freq = 100
 
 mesh_nx_pde = 50
 mesh_nt_pde = 50
@@ -682,16 +695,15 @@ def _loss_improved(current: float, best: float, *, rtol: float, atol: float) -> 
     return current < best - margin
 
 
-def train_model(
+def _train_lbfgs(
     model: nn.Module,
-    device: torch.device,
     tensors: dict[str, torch.Tensor],
 ) -> tuple[list[list[float]], dict[str, object]]:
     optimizer = torch.optim.LBFGS(
         model.parameters(),
         lr=lr_lbfgs,
         max_iter=lbfgs_max_iter,
-        history_size=50,
+        history_size=lbfgs_history_size,
         line_search_fn="strong_wolfe",
     )
     print(optimizer)
@@ -709,7 +721,11 @@ def train_model(
     stale_epochs = 0
     early_stopped = False
 
+    grad_evals = 0
+
     def closure():
+        nonlocal grad_evals
+        grad_evals += 1
         optimizer.zero_grad(set_to_none=True)
         total_loss, metrics = compute_physics_loss(model, tensors)
         total_loss.backward()
@@ -748,11 +764,119 @@ def train_model(
     summary: dict[str, object] = {
         "num_epochs_lbfgs_requested": num_epochs_lbfgs,
         "num_epochs_lbfgs_actual": len(history),
+        "lbfgs_max_iter": lbfgs_max_iter,
+        "lbfgs_history_size": lbfgs_history_size,
         "early_stop_patience": early_stop_patience,
         "early_stopped": early_stopped,
+        "lbfgs_gradient_evals": grad_evals,
         "best_total_loss": best_loss,
     }
     return history, summary
+
+
+def _train_soap(
+    model: nn.Module,
+    tensors: dict[str, torch.Tensor],
+) -> tuple[list[list[float]], dict[str, object]]:
+    """SOAP on the full collocation batch (same loop and stopping rule as the PINO script)."""
+    optimizer = SOAP(
+        model.parameters(),
+        lr=soap_lr,
+        betas=soap_betas,
+        weight_decay=soap_weight_decay,
+        precondition_frequency=soap_precond_freq,
+    )
+    print(
+        f"SOAP(lr={soap_lr:g}, betas={soap_betas}, weight_decay={soap_weight_decay:g}, "
+        f"precond_freq={soap_precond_freq})  epoch_budget={num_epochs_soap}"
+    )
+    if early_stop_patience > 0:
+        stop_rtol = 1e-12 if torch_dtype == torch.float64 else 1e-8
+        print(
+            f"SOAP early stopping: patience={early_stop_patience} steps "
+            f"(no total-loss improvement, rtol={stop_rtol:g})"
+        )
+    else:
+        stop_rtol = 0.0
+
+    history: list[list[float]] = []
+    best_loss = float("inf")
+    stale_epochs = 0
+    early_stopped = False
+
+    t_bar = trange(
+        num_epochs_soap,
+        desc="SOAP",
+        bar_format=(
+            "{desc}: {percentage:3.0f}%|{bar}| {n_fmt}/{total_fmt} "
+            "[{remaining} > {elapsed}]"
+        ),
+    )
+    for epoch in t_bar:
+        model.train()
+        optimizer.zero_grad(set_to_none=True)
+        total_loss, metrics = compute_physics_loss(model, tensors)
+        total_loss.backward()
+        optimizer.step()
+        history.append(list(metrics))
+        total_loss_val = float(metrics[0])
+        if _loss_improved(total_loss_val, best_loss, rtol=stop_rtol, atol=0.0):
+            best_loss = total_loss_val
+            stale_epochs = 0
+        else:
+            stale_epochs += 1
+            if early_stop_patience > 0 and stale_epochs >= early_stop_patience:
+                early_stopped = True
+                t_bar.set_postfix_str("early stop", refresh=False)
+                print(
+                    f"\nSOAP early stopping at step {epoch + 1}/{num_epochs_soap}: "
+                    f"total loss unchanged for {early_stop_patience} steps "
+                    f"(best={best_loss:.6e})."
+                )
+                break
+    t_bar.close()
+
+    summary: dict[str, object] = {
+        "num_epochs_soap_requested": num_epochs_soap,
+        "num_epochs_soap_actual": len(history),
+        "soap_lr": soap_lr,
+        "soap_betas": list(soap_betas),
+        "soap_weight_decay": soap_weight_decay,
+        "soap_precond_freq": soap_precond_freq,
+        "soap_gradient_evals": len(history),
+        "early_stop_patience": early_stop_patience,
+        "soap_early_stopped": early_stopped,
+        "early_stopped": early_stopped,
+        "best_total_loss_soap": best_loss,
+        "best_total_loss": best_loss,
+    }
+    return history, summary
+
+
+def train_model(
+    model: nn.Module,
+    device: torch.device,
+    tensors: dict[str, torch.Tensor],
+) -> tuple[list[list[float]], dict[str, object]]:
+    """Train with the configured optimizer on the full collocation batch."""
+    del device
+    if optimizer_mode == "soap":
+        history, summary = _train_soap(model, tensors)
+    else:
+        history, summary = _train_lbfgs(model, tensors)
+    summary["optimizer"] = optimizer_mode
+    return history, summary
+
+
+def write_loss_history(history: list[list[float]]) -> Path:
+    """One row per optimizer step: total, PDE, initial, inlet and outlet losses."""
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    path = RESULTS_DIR / "loss_history.csv"
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        f.write("step,total,pde,ic,inlet,outlet\n")
+        for step, row in enumerate(history, start=1):
+            f.write(f"{step}," + ",".join(f"{v:.6e}" for v in row) + "\n")
+    return path
 
 
 def plot_collocation_points(plot_data: dict, *, n_train_media: int) -> Path:
@@ -869,7 +993,7 @@ def plot_training_figures(
     ax3.plot(epochs, h[:, 3], color="purple", linewidth=1.0, alpha=0.75, label="Inlet")
     ax3.plot(epochs, h[:, 4], color="crimson", linewidth=1.0, alpha=0.75, label="Outlet")
     ax3.set_yscale("log")
-    ax3.set_xlabel("L-BFGS step")
+    ax3.set_xlabel("SOAP step" if optimizer_mode == "soap" else "L-BFGS step")
     ax3.set_ylabel("Loss")
     ax3.grid(True, alpha=0.3)
     ax3.legend(loc="best", fontsize=9, frameon=False)
@@ -958,7 +1082,66 @@ def parse_cli() -> argparse.Namespace:
         metavar="N",
         help="L-BFGS outer steps (num_epochs_lbfgs, default 1000).",
     )
+    parser.add_argument(
+        "--lbfgs-history-size",
+        type=int,
+        default=None,
+        metavar="N",
+        help="PyTorch LBFGS history_size (default 50).",
+    )
+    parser.add_argument(
+        "--optimizer",
+        choices=["lbfgs", "soap"],
+        default=None,
+        help="Training optimizer (default lbfgs).",
+    )
+    parser.add_argument(
+        "--soap-epochs",
+        type=int,
+        default=None,
+        metavar="N",
+        help="Maximum SOAP steps (default 25000; early stopping still applies).",
+    )
+    parser.add_argument(
+        "--soap-lr",
+        type=float,
+        default=None,
+        help="SOAP learning rate (default 3e-3).",
+    )
+    parser.add_argument(
+        "--soap-betas",
+        type=str,
+        default=None,
+        metavar="B1,B2",
+        help="SOAP Adam betas (default 0.95,0.95).",
+    )
+    parser.add_argument(
+        "--soap-weight-decay",
+        type=float,
+        default=None,
+        help="SOAP weight decay (default 0.01).",
+    )
+    parser.add_argument(
+        "--soap-precond-freq",
+        type=int,
+        default=None,
+        metavar="N",
+        help="SOAP preconditioner update frequency (default 100).",
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+        help="RNG seed for the training media and torch/numpy (default 1234567).",
+    )
     return parser.parse_args()
+
+
+def _parse_float_pair(text: str) -> tuple[float, float]:
+    parts = [s.strip() for s in text.split(",") if s.strip()]
+    if len(parts) != 2:
+        raise ValueError("betas must be two comma-separated floats")
+    return float(parts[0]), float(parts[1])
 
 
 def _load_run_meta_for_validate() -> bool:
@@ -987,6 +1170,8 @@ def apply_cli(args: argparse.Namespace) -> None:
     global train_design, n_train_requested, n_corner_anchors, skip_validation_plots
     global batch_mode, reload_lhc_train_cases, run_training, validate_only
     global torch_dtype, early_stop_patience, lr_lbfgs, lbfgs_max_iter, num_epochs_lbfgs
+    global lbfgs_history_size, optimizer_mode, num_epochs_soap, soap_lr, soap_betas
+    global soap_weight_decay, soap_precond_freq, seed
 
     if args.reload_train_cases:
         reload_lhc_train_cases = True
@@ -1042,6 +1227,33 @@ def apply_cli(args: argparse.Namespace) -> None:
     if args.epochs is not None:
         num_epochs_lbfgs = args.epochs
 
+    if args.lbfgs_history_size is not None:
+        lbfgs_history_size = args.lbfgs_history_size
+
+    if args.optimizer is not None:
+        optimizer_mode = args.optimizer
+
+    if args.soap_epochs is not None:
+        num_epochs_soap = args.soap_epochs
+
+    if args.soap_lr is not None:
+        soap_lr = args.soap_lr
+
+    if args.soap_betas is not None:
+        soap_betas = _parse_float_pair(args.soap_betas)
+
+    if args.soap_weight_decay is not None:
+        soap_weight_decay = args.soap_weight_decay
+
+    if args.soap_precond_freq is not None:
+        soap_precond_freq = args.soap_precond_freq
+
+    if args.seed is not None:
+        seed = args.seed
+
+    if optimizer_mode == "soap":
+        num_epochs_lbfgs = 0
+
     if batch_mode:
         U_TRAIN_CASES_PATH = RESULTS_DIR / "train_u_cases.csv"
         if skip_validation_plots:
@@ -1053,13 +1265,51 @@ def apply_cli(args: argparse.Namespace) -> None:
         U_TRAIN_CASES_PATH = RESULTS_DIR / f"lhc_train_u{N_LHC_TRAIN}.csv"
 
 
+def _rel_out_dir() -> str:
+    try:
+        return str(RESULTS_DIR.relative_to(_PINN_DIR))
+    except ValueError:
+        return str(RESULTS_DIR)
+
+
+def _validation_summary(
+    validation_rows: list[dict[str, object]] | None,
+) -> dict[str, float]:
+    if not validation_rows:
+        return {}
+    l2_vals = np.array(
+        [float(r["mean_rel_l2"]) for r in validation_rows], dtype=np.float64
+    )
+    return {
+        "mean_rel_l2": float(l2_vals.mean()),
+        "max_rel_l2": float(l2_vals.max()),
+        "min_rel_l2": float(l2_vals.min()),
+    }
+
+
 def write_run_meta(
     *,
     wall_clock_s: float,
     n_train_actual: int,
     validation_rows: list[dict[str, object]] | None,
     training_summary: dict[str, object] | None = None,
+    train_wall_clock_s: float | None = None,
+    validation_wall_clock_s: float | None = None,
+    device_type: str | None = None,
+    device_name: str | None = None,
 ) -> Path:
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    meta_path = RESULTS_DIR / "run_meta.json"
+    if validate_only and meta_path.is_file():
+        # Re-scoring an existing run: keep its training record, update only the scores.
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        meta.update(_validation_summary(validation_rows))
+        if validation_wall_clock_s is not None:
+            meta["validation_wall_clock_s"] = round(validation_wall_clock_s, 3)
+        meta["last_validate_only_wall_clock_s"] = round(wall_clock_s, 3)
+        meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+        return meta_path
+
     meta: dict[str, object] = {
         "model_type": "parametric_pinn",
         "pinn_architecture": pinn_architecture,
@@ -1073,9 +1323,25 @@ def write_run_meta(
         "early_stop_patience": early_stop_patience,
         "lr_lbfgs": lr_lbfgs,
         "lbfgs_max_iter": lbfgs_max_iter,
+        "lbfgs_history_size": lbfgs_history_size,
+        "optimizer": optimizer_mode,
         "wall_clock_s": round(wall_clock_s, 3),
-        "out_dir": str(RESULTS_DIR.relative_to(_PINN_DIR)),
+        "out_dir": _rel_out_dir(),
     }
+    if optimizer_mode == "soap":
+        meta["num_epochs_soap_requested"] = num_epochs_soap
+        meta["soap_lr"] = soap_lr
+        meta["soap_betas"] = list(soap_betas)
+        meta["soap_weight_decay"] = soap_weight_decay
+        meta["soap_precond_freq"] = soap_precond_freq
+    if device_type is not None:
+        meta["device_type"] = device_type
+    if device_name is not None:
+        meta["device_name"] = device_name
+    if train_wall_clock_s is not None:
+        meta["train_wall_clock_s"] = round(train_wall_clock_s, 3)
+    if validation_wall_clock_s is not None:
+        meta["validation_wall_clock_s"] = round(validation_wall_clock_s, 3)
     if training_summary:
         meta.update(training_summary)
     if validation_rows:
@@ -1100,6 +1366,8 @@ def main() -> None:
     t_start = time.perf_counter()
     validation_rows: list[dict[str, object]] | None = None
     training_summary: dict[str, object] | None = None
+    train_wall_clock_s: float | None = None
+    validation_wall_clock_s: float | None = None
 
     torch.set_default_dtype(torch_dtype)
     torch.manual_seed(seed)
@@ -1107,8 +1375,10 @@ def main() -> None:
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
     dtype = torch_dtype
     if device.type == "cuda":
-        print(f"Using GPU: {torch.cuda.get_device_name(device)} ({device}, dtype={dtype})")
+        device_name = torch.cuda.get_device_name(device)
+        print(f"Using GPU: {device_name} ({device}, dtype={dtype})")
     else:
+        device_name = "cpu"
         print(f"Using CPU (CUDA not available, dtype={dtype})")
 
     print(f"PE (computed) = {PE:.12g}")
@@ -1151,15 +1421,22 @@ def main() -> None:
         f"run_training={run_training}  run_comsol_validation={run_comsol_validation}  "
         f"validate_only={validate_only}  skip_validation_plots={skip_validation_plots}"
     )
-    if run_training and early_stop_patience > 0:
+    if run_training and optimizer_mode == "soap":
         print(
-            f"L-BFGS early stopping: patience={early_stop_patience} "
-            f"(max steps={num_epochs_lbfgs})"
+            f"SOAP: lr={soap_lr:g}  betas={soap_betas}  "
+            f"weight_decay={soap_weight_decay:g}  precond_freq={soap_precond_freq}  "
+            f"max_steps={num_epochs_soap}  early_stop_patience={early_stop_patience}  "
+            f"seed={seed}"
         )
-    if run_training:
+    elif run_training:
+        if early_stop_patience > 0:
+            print(
+                f"L-BFGS early stopping: patience={early_stop_patience} "
+                f"(max steps={num_epochs_lbfgs})"
+            )
         print(
             f"L-BFGS: lr={lr_lbfgs:g}  max_iter={lbfgs_max_iter}  "
-            f"outer_steps={num_epochs_lbfgs}"
+            f"history_size={lbfgs_history_size}  outer_steps={num_epochs_lbfgs}"
         )
 
     model = build_parametric_pinn(pinn_architecture, activation_cls).to(device)
@@ -1174,7 +1451,12 @@ def main() -> None:
         )
         coll_path = plot_collocation_points(plot_data, n_train_media=n_u)
         print(f"Collocation mesh plot (pre-train): {coll_path}")
+        t_train0 = time.perf_counter()
         history, training_summary = train_model(model, device, tensors)
+        train_wall_clock_s = time.perf_counter() - t_train0
+        training_summary["train_wall_clock_s"] = round(train_wall_clock_s, 3)
+        print(f"Wall-clock train: {train_wall_clock_s:.1f} s")
+        print(f"Loss history: {write_loss_history(history)}")
         conc_path, loss_path = plot_training_figures(model, device, dtype, history)
         if save_model:
             RESULTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -1190,12 +1472,14 @@ def main() -> None:
         print(f"Loaded checkpoint: {MODEL_PATH}")
 
     if run_comsol_validation:
+        t_val0 = time.perf_counter()
         validation_rows = validate_against_comsol(
             model,
             device,
             dtype,
             save_plots=not skip_validation_plots,
         )
+        validation_wall_clock_s = time.perf_counter() - t_val0
 
     if validate_only and n_u == 0 and U_TRAIN_CASES_PATH.is_file():
         n_u = int(load_u_cases_csv(U_TRAIN_CASES_PATH).shape[0])
@@ -1206,6 +1490,10 @@ def main() -> None:
             n_train_actual=n_u,
             validation_rows=validation_rows,
             training_summary=training_summary,
+            train_wall_clock_s=train_wall_clock_s,
+            validation_wall_clock_s=validation_wall_clock_s,
+            device_type=device.type,
+            device_name=device_name,
         )
         print(f"Run metadata: {meta_path}")
 

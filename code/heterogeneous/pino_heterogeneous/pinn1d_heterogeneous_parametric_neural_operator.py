@@ -2000,6 +2000,24 @@ def apply_cli(args: argparse.Namespace) -> None:
         U_TRAIN_CASES_PATH = RESULTS_DIR / f"lhc_train_u{N_LHC_TRAIN}.csv"
 
 
+def _rel_out_dir() -> str:
+    try:
+        return str(RESULTS_DIR.relative_to(_PINO_DIR))
+    except ValueError:
+        return str(RESULTS_DIR)
+
+
+def write_loss_history(history: list[list[float]]) -> Path:
+    """One row per optimizer step: total, PDE, initial, inlet and outlet losses."""
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    path = RESULTS_DIR / "loss_history.csv"
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        f.write("step,total,pde,ic,inlet,outlet\n")
+        for step, row in enumerate(history, start=1):
+            f.write(f"{step}," + ",".join(f"{v:.6e}" for v in row) + "\n")
+    return path
+
+
 def write_run_meta(
     *,
     wall_clock_s: float,
@@ -2011,6 +2029,24 @@ def write_run_meta(
     device_type: str | None = None,
     device_name: str | None = None,
 ) -> Path:
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    meta_path = RESULTS_DIR / "run_meta.json"
+    if validate_only and meta_path.is_file():
+        # Re-scoring an existing run: keep its training record, update only the scores.
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        if validation_rows:
+            l2_vals = np.array(
+                [float(r["mean_rel_l2"]) for r in validation_rows], dtype=np.float64
+            )
+            meta["mean_rel_l2"] = float(l2_vals.mean())
+            meta["max_rel_l2"] = float(l2_vals.max())
+            meta["min_rel_l2"] = float(l2_vals.min())
+        if validation_wall_clock_s is not None:
+            meta["validation_wall_clock_s"] = round(validation_wall_clock_s, 3)
+        meta["last_validate_only_wall_clock_s"] = round(wall_clock_s, 3)
+        meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+        return meta_path
+
     meta: dict[str, object] = {
         "design": train_design,
         "media_mode": media_mode,
@@ -2032,7 +2068,7 @@ def write_run_meta(
         "optimizer": optimizer_mode,
         "branch_mode": branch_mode,
         "wall_clock_s": round(wall_clock_s, 3),
-        "out_dir": str(RESULTS_DIR.relative_to(_PINO_DIR)),
+        "out_dir": _rel_out_dir(),
     }
     if ic_x0_t0_value is not None:
         meta["ic_x0_t0_value"] = ic_x0_t0_value
@@ -2283,6 +2319,7 @@ def main() -> None:
         )
         train_wall_clock_s = time.time() - t_train0
         training_summary["train_wall_clock_s"] = round(train_wall_clock_s, 3)
+        print(f"Loss history: {write_loss_history(history)}")
         conc_path, loss_path = plot_training_figures(model, device, dtype, history)
         if save_model:
             RESULTS_DIR.mkdir(parents=True, exist_ok=True)

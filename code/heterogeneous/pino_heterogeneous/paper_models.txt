@@ -1,0 +1,81 @@
+# paper_models.txt - every heterogeneous model the paper may report.
+# Scored together by eval_operator_across_zonations.py (--models-file paper_models.txt),
+# so all numbers share one error definition: Eq. (19) at the reference positions,
+# mean over the five output times. Paths are relative to this folder; '#' starts a comment.
+
+# --- Section 3.2.1: four-zone geometry, PARA-PINN vs PINO ---------------------------
+# June 2026, L-BFGS (lr 0.1, max_iter 20, 1,000 steps)
+../parametric_heterogeneous_pinn/results/exp_J_maximin_N500_float64_lr01_maxiter20_pinn
+results/exp_J_maximin_N500_float64_lr01_maxiter20
+# October 2026, SOAP (same settings as Section 3.1), same 500 media and collocation as J
+../parametric_heterogeneous_pinn/results/exp_J2_soap_maximin_N500_float64_pinn
+results/exp_J2_soap_maximin_N500_float64
+
+# --- Training recipe of the four-zone operator (L-BFGS, one change per run, June 2026) -
+results/exp_A_capacity
+results/exp_B_lhc_N500
+results/exp_C_maximin_N500
+results/exp_D_anchored_N500
+results/exp_E_capacity_dense
+results/exp_F_maximin_N500_float64
+results/exp_H_capacity_float64
+results/exp_I_maximin_N500_float64_lr01
+
+# --- Zoned training media: 5 zones only vs 1-5 zones (100 sensors, zones >= 10%) -----
+results/exp_X1_5zoneonly_K100_N500_default_float64_lbfgs1000_maxiter20
+results/exp_X2_uniform_K100_N500_default_float64_lbfgs1000_maxiter20
+results/exp_X3_soap_K100_N500_5zoneonly_default_float64
+results/exp_X3_soap_K100_N500_5zoneonly_default_float64_s2234567
+results/exp_X3_soap_K100_N500_5zoneonly_default_float64_s3234567
+results/exp_X4_soap_K100_N500_uniform_default_float64
+results/exp_X4_soap_K100_N500_uniform_default_float64_s2234567
+results/exp_X4_soap_K100_N500_uniform_default_float64_s3234567
+# wider operator (64 neurons per layer)
+results/exp_X5_5zoneonly_K100_N500_w64_float64_lbfgs1000_maxiter20
+results/exp_X6_soap_K100_N500_5zoneonly_w64_float64
+results/exp_X6_soap_K100_N500_5zoneonly_w64_float64_s2234567
+results/exp_X6_soap_K100_N500_5zoneonly_w64_float64_s3234567
+
+# --- Random-field training media: correlation length x sensors (one seed each) ------
+results/exp_G01_grf_ell005_K50_N500_default_float64_soap
+results/exp_G02_grf_ell005_K100_N500_default_float64_soap
+results/exp_G03_grf_ell005_K150_N500_default_float64_soap
+results/exp_G04_grf_ell005_K200_N500_default_float64_soap
+results/exp_G05_grf_ell010_K50_N500_default_float64_soap
+results/exp_G06_grf_ell010_K100_N500_default_float64_soap
+results/exp_G07_grf_ell010_K150_N500_default_float64_soap
+results/exp_G08_grf_ell010_K200_N500_default_float64_soap
+results/exp_G09_grf_ell020_K50_N500_default_float64_soap
+results/exp_G10_grf_ell020_K100_N500_default_float64_soap
+results/exp_G11_grf_ell020_K150_N500_default_float64_soap
+results/exp_G12_grf_ell020_K200_N500_default_float64_soap
+
+# --- Mixed training media, 101 sensors, zones >= 5% (share of random fields 0-100%) --
+results/exp_M0_mix000_5z_mzf005_K101_N500_default_float64_soap
+results/exp_M0_mix000_5z_mzf005_K101_N500_default_float64_soap_s2234567
+results/exp_M0_mix000_5z_mzf005_K101_N500_default_float64_soap_s3234567
+results/exp_M1_mix025_ell005_5z_mzf005_K101_N500_default_float64_soap
+results/exp_M2_mix050_ell005_5z_mzf005_K101_N500_default_float64_soap
+results/exp_M2_mix050_ell005_5z_mzf005_K101_N500_default_float64_soap_s2234567
+results/exp_M2_mix050_ell005_5z_mzf005_K101_N500_default_float64_soap_s3234567
+results/exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap
+results/exp_M4_mix100_ell005_K101_N500_default_float64_soap
+results/exp_M4_mix100_ell005_K101_N500_default_float64_soap_s2234567
+results/exp_M4_mix100_ell005_K101_N500_default_float64_soap_s3234567
+
+# --- Mixed training media, 51 sensors (every second sensor of the 101 set), zones >= 5% -
+results/exp_M7_mix000_5z_mzf005_K51_N500_default_float64_soap
+results/exp_M7_mix000_5z_mzf005_K51_N500_default_float64_soap_s2234567
+results/exp_M7_mix000_5z_mzf005_K51_N500_default_float64_soap_s3234567
+results/exp_M8_mix025_ell005_5z_mzf005_K51_N500_default_float64_soap
+results/exp_M9_mix050_ell005_5z_mzf005_K51_N500_default_float64_soap
+results/exp_M9_mix050_ell005_5z_mzf005_K51_N500_default_float64_soap_s2234567
+results/exp_M9_mix050_ell005_5z_mzf005_K51_N500_default_float64_soap_s3234567
+results/exp_M10_mix075_ell005_5z_mzf005_K51_N500_default_float64_soap
+results/exp_M11_mix100_ell005_K51_N500_default_float64_soap
+results/exp_M11_mix100_ell005_K51_N500_default_float64_soap_s2234567
+results/exp_M11_mix100_ell005_K51_N500_default_float64_soap_s3234567
+
+# --- Mixed training media, 50 sensors (July 2026, superseded by the 51-sensor set) ----
+results/exp_M5_mix050_ell005_5z_mzf005_K50_N500_default_float64_soap
+results/exp_M6_mix025_ell005_5z_mzf005_K50_N500_default_float64_soap
