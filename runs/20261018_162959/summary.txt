@@ -1,0 +1,32 @@
+run 20261018_162959
+jobs file: jobs_final.txt
+result: all 26 ok
+26/26 script(s) succeeded
+
+  #        status   elapsed  script
+01            ok   0:00:31  code/heterogeneous/parametric_heterogeneous_pinn/pinn1d_heterogeneous_parametric_pinn.py
+02            ok   0:00:05  code/heterogeneous/parametric_heterogeneous_pinn/pinn1d_heterogeneous_parametric_pinn.py
+03            ok   0:00:16  code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py
+04            ok   0:00:15  code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py
+05            ok   0:00:08  code/heterogeneous/pino_heterogeneous/eval_operator_across_zonations.py
+06            ok   1:22:24  code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py
+07            ok   0:39:35  code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py
+08            ok   0:38:39  code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py
+09            ok   0:31:41  code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py
+10            ok   0:27:26  code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py
+11            ok   0:27:08  code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py
+12            ok   0:42:56  code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py
+13            ok   0:29:01  code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py
+14            ok   0:29:09  code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py
+15            ok   0:29:21  code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py
+16            ok   0:25:45  code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py
+17            ok   0:34:04  code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py
+18            ok   0:43:25  code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py
+19            ok   0:33:20  code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py
+20            ok   0:34:12  code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py
+21            ok   0:28:48  code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py
+22            ok   0:31:15  code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py
+23            ok   0:29:15  code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py
+24            ok   0:02:20  code/heterogeneous/pino_heterogeneous/eval_operator_across_zonations.py
+25            ok   5:40:22  code/heterogeneous/parametric_heterogeneous_pinn/pinn1d_heterogeneous_parametric_pinn.py
+26            ok   0:02:22  code/heterogeneous/pino_heterogeneous/eval_operator_across_zonations.py

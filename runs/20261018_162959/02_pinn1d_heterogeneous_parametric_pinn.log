@@ -1,0 +1,35 @@
+# code/heterogeneous/parametric_heterogeneous_pinn/pinn1d_heterogeneous_parametric_pinn.py --validate-only --skip-validation-plots --out-dir results/_tmp_smoke_pinn_soap
+# started 2026-10-18 16:30:31
+# cwd C:\Ali Computation\pinn\code\heterogeneous\parametric_heterogeneous_pinn
+
+Using GPU: NVIDIA GeForce RTX 3090 (cuda:0, dtype=torch.float64)
+PE (computed) = 0.010368
+design=maximin  n_train_requested=500  n_corner_anchors=16  batch_mode=True
+pinn_architecture=[6, 36, 36, 36, 36, 1]
+results_dir=C:\Ali Computation\pinn\code\heterogeneous\parametric_heterogeneous_pinn\results\_tmp_smoke_pinn_soap
+validate_only: loading checkpoint from C:\Ali Computation\pinn\code\heterogeneous\parametric_heterogeneous_pinn\results\_tmp_smoke_pinn_soap\parametric_heterogeneous_pinn_model.pt
+COMSOL validation: 81 fixed grid cases from comsol_4zones.txt -> C:\Ali Computation\pinn\code\heterogeneous\parametric_heterogeneous_pinn\results\_tmp_smoke_pinn_soap
+run_training=False  run_comsol_validation=True  validate_only=True  skip_validation_plots=True
+Trainable parameters: 4,285
+Loaded checkpoint: C:\Ali Computation\pinn\code\heterogeneous\parametric_heterogeneous_pinn\results\_tmp_smoke_pinn_soap\parametric_heterogeneous_pinn_model.pt
+COMSOL validation: 81 media -> C:\Ali Computation\pinn\code\heterogeneous\parametric_heterogeneous_pinn\results\_tmp_smoke_pinn_soap  (x* collocation n=86)
+
+COMSOL vs PINN:   0%|          | 0/81 [00:00<?, ?it/s]
+COMSOL vs PINN:   1%|          | 1/81 [00:00<00:11,  7.07it/s]
+COMSOL vs PINN:  10%|▉         | 8/81 [00:00<00:01, 36.94it/s]
+COMSOL vs PINN:  19%|█▊        | 15/81 [00:00<00:01, 48.61it/s]
+COMSOL vs PINN:  27%|██▋       | 22/81 [00:00<00:01, 54.30it/s]
+COMSOL vs PINN:  36%|███▌      | 29/81 [00:00<00:00, 57.89it/s]
+COMSOL vs PINN:  44%|████▍     | 36/81 [00:00<00:00, 59.64it/s]
+COMSOL vs PINN:  53%|█████▎    | 43/81 [00:00<00:00, 61.42it/s]
+COMSOL vs PINN:  62%|██████▏   | 50/81 [00:00<00:00, 62.10it/s]
+COMSOL vs PINN:  70%|███████   | 57/81 [00:01<00:00, 62.31it/s]
+COMSOL vs PINN:  79%|███████▉  | 64/81 [00:01<00:00, 62.66it/s]
+COMSOL vs PINN:  88%|████████▊ | 71/81 [00:01<00:00, 62.78it/s]
+COMSOL vs PINN:  96%|█████████▋| 78/81 [00:01<00:00, 63.78it/s]
+COMSOL vs PINN: 100%|██████████| 81/81 [00:01<00:00, 58.15it/s]
+COMSOL validation summary: n=81  mean=1.269783e+00  max=2.892128e+00  min=4.474081e-01
+Wrote C:\Ali Computation\pinn\code\heterogeneous\parametric_heterogeneous_pinn\results\_tmp_smoke_pinn_soap\comsol_validation_summary.csv
+Run metadata: C:\Ali Computation\pinn\code\heterogeneous\parametric_heterogeneous_pinn\results\_tmp_smoke_pinn_soap\run_meta.json
+
+# exit 0 after 0:00:05.137679

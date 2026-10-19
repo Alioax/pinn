@@ -1,0 +1,63 @@
+# code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py --design maximin --n-train 20 --arch default --dtype float64 --early-stop-patience 150 --seed 1234567 --optimizer soap --soap-epochs 20 --skip-validation-plots --out-dir results/_tmp_smoke_pino_4zone
+# started 2026-10-18 16:30:36
+# cwd C:\Ali Computation\pinn\code\heterogeneous\pino_heterogeneous
+
+Using GPU: NVIDIA GeForce RTX 3090 (cuda:0, dtype=torch.float64)
+PE (computed) = 0.010368
+design=maximin  media_mode=zone  branch_mode=sensor  optimizer=soap  n_train_requested=20  n_corner_anchors=16  arch=default  batch_mode=True
+branch=[4, 16, 16, 32]  trunk=[2, 32, 32, 32, 32]
+results_dir=C:\Ali Computation\pinn\code\heterogeneous\pino_heterogeneous\results\_tmp_smoke_pino_4zone
+Training: 20 maximin samples in [0.01, 0.05] m/d
+  saved/loaded: C:\Ali Computation\pinn\code\heterogeneous\pino_heterogeneous\results\_tmp_smoke_pino_4zone\train_u_cases.csv
+  branch CFL range [0.120563, 0.59193]
+PDE mesh: bulk 50x50x20 + interface bands (36 x* / band, +/-0.025 around (0.2, 0.4, 0.6))
+COMSOL validation: 81 fixed grid cases from comsol_4zones.txt -> C:\Ali Computation\pinn\code\heterogeneous\pino_heterogeneous\results\_tmp_smoke_pino_4zone
+run_training=True  run_comsol_validation=True  validate_only=False  skip_validation_plots=True
+SOAP: lr=0.003  betas=(0.95, 0.95)  weight_decay=0.01  precond_freq=100  steps=20
+PDE collocation points: 86,000 (bulk 50,000, interface 36,000)
+Collocation mesh plot (pre-train): C:\Ali Computation\pinn\code\heterogeneous\pino_heterogeneous\results\_tmp_smoke_pino_4zone\pino_heterogeneous_collocation_points.png
+SOAP(lr=0.003, betas=(0.95, 0.95), weight_decay=0.01, precond_freq=100)  epoch_budget=20
+SOAP early stopping: patience=150 steps (no total-loss improvement, rtol=1e-12)
+
+SOAP:   0%|          | 0/20 [? > 00:00]
+SOAP:   5%|▌         | 1/20 [00:11 > 00:00]
+SOAP:  15%|█▌        | 3/20 [00:03 > 00:00]
+SOAP:  25%|██▌       | 5/20 [00:01 > 00:00]
+SOAP:  35%|███▌      | 7/20 [00:01 > 00:00]
+SOAP:  45%|████▌     | 9/20 [00:00 > 00:01]
+SOAP:  55%|█████▌    | 11/20 [00:00 > 00:01]
+SOAP:  65%|██████▌   | 13/20 [00:00 > 00:01]
+SOAP:  75%|███████▌  | 15/20 [00:00 > 00:01]
+SOAP:  85%|████████▌ | 17/20 [00:00 > 00:01]
+SOAP:  95%|█████████▌| 19/20 [00:00 > 00:01]
+SOAP: 100%|██████████| 20/20 [00:00 > 00:01]
+Loss history: C:\Ali Computation\pinn\code\heterogeneous\pino_heterogeneous\results\_tmp_smoke_pino_4zone\loss_history.csv
+Training saved: C:\Ali Computation\pinn\code\heterogeneous\pino_heterogeneous\results\_tmp_smoke_pino_4zone\pino_heterogeneous_concentration.png C:\Ali Computation\pinn\code\heterogeneous\pino_heterogeneous\results\_tmp_smoke_pino_4zone\pino_heterogeneous_loss.png C:\Ali Computation\pinn\code\heterogeneous\pino_heterogeneous\results\_tmp_smoke_pino_4zone\pino_heterogeneous_model.pt
+COMSOL validation: 81 media -> C:\Ali Computation\pinn\code\heterogeneous\pino_heterogeneous\results\_tmp_smoke_pino_4zone  (x* collocation n=86)
+
+COMSOL vs PINO:   0%|          | 0/81 [00:00<?, ?it/s]
+COMSOL vs PINO:   6%|▌         | 5/81 [00:00<00:01, 45.39it/s]
+COMSOL vs PINO:  12%|█▏        | 10/81 [00:00<00:01, 45.61it/s]
+COMSOL vs PINO:  19%|█▊        | 15/81 [00:00<00:01, 46.97it/s]
+COMSOL vs PINO:  25%|██▍       | 20/81 [00:00<00:01, 47.09it/s]
+COMSOL vs PINO:  31%|███       | 25/81 [00:00<00:01, 47.13it/s]
+COMSOL vs PINO:  37%|███▋      | 30/81 [00:00<00:01, 47.39it/s]
+COMSOL vs PINO:  44%|████▍     | 36/81 [00:00<00:00, 48.33it/s]
+COMSOL vs PINO:  51%|█████     | 41/81 [00:00<00:00, 48.05it/s]
+COMSOL vs PINO:  57%|█████▋    | 46/81 [00:00<00:00, 46.73it/s]
+COMSOL vs PINO:  63%|██████▎   | 51/81 [00:01<00:00, 46.87it/s]
+COMSOL vs PINO:  69%|██████▉   | 56/81 [00:01<00:00, 45.88it/s]
+COMSOL vs PINO:  75%|███████▌  | 61/81 [00:01<00:00, 46.01it/s]
+COMSOL vs PINO:  81%|████████▏ | 66/81 [00:01<00:00, 45.96it/s]
+COMSOL vs PINO:  88%|████████▊ | 71/81 [00:01<00:00, 44.99it/s]
+COMSOL vs PINO:  94%|█████████▍| 76/81 [00:01<00:00, 44.97it/s]
+COMSOL vs PINO: 100%|██████████| 81/81 [00:01<00:00, 45.56it/s]
+COMSOL vs PINO: 100%|██████████| 81/81 [00:01<00:00, 46.31it/s]
+COMSOL validation summary: n=81  mean=4.464320e-01  max=9.294551e-01  min=1.690363e-01
+Wrote C:\Ali Computation\pinn\code\heterogeneous\pino_heterogeneous\results\_tmp_smoke_pino_4zone\comsol_validation_summary.csv
+Run metadata: C:\Ali Computation\pinn\code\heterogeneous\pino_heterogeneous\results\_tmp_smoke_pino_4zone\run_meta.json
+Wall-clock train: 2.7 s
+Wall-clock validation: 1.8 s
+Wall-clock total: 12.1 s  device=cuda
+
+# exit 0 after 0:00:16.050386

@@ -1,0 +1,34 @@
+# code/heterogeneous/pino_heterogeneous/eval_operator_across_zonations.py --exp-dirs results/_tmp_smoke_pino_4zone results/_tmp_smoke_pino_K51 ../parametric_heterogeneous_pinn/results/_tmp_smoke_pinn_soap --out-dir results/_tmp_smoke_eval
+# started 2026-10-18 16:31:08
+# cwd C:\Ali Computation\pinn\code\heterogeneous\pino_heterogeneous
+
+
+=== _tmp_smoke_pino_4zone  (four_zone_operator, dir=_tmp_smoke_pino_4zone) ===
+  1-zone: n=   3  mean=29.836%  median=27.820%  max=36.535%  min=25.153%
+  2-zone: n=  18  mean=36.349%  median=27.873%  max=74.519%  min=18.395%
+  3-zone: n=  27  mean=36.852%  median=27.998%  max=74.519%  min=18.395%
+  4-zone: n=  81  mean=36.732%  median=28.920%  max=74.519%  min=14.584%
+  5-zone: not applicable
+  6-zone: not applicable
+
+=== _tmp_smoke_pino_K51  (sensor, dir=_tmp_smoke_pino_K51) ===
+  1-zone: n=   3  mean=44.806%  median=29.851%  max=83.918%  min=20.649%
+  2-zone: n=  36  mean=40.877%  median=29.778%  max=83.871%  min=10.664%
+  3-zone: n=  54  mean=41.490%  median=32.102%  max=125.398%  min=10.664%
+  4-zone: n=  81  mean=36.783%  median=26.156%  max=125.398%  min=11.560%
+  5-zone: n= 243  mean=39.172%  median=33.317%  max=129.873%  min= 9.329%
+  6-zone: n= 216  mean=32.026%  median=25.484%  max=92.691%  min= 9.693%
+
+=== _tmp_smoke_pinn_soap  (four_zone_pinn, dir=_tmp_smoke_pinn_soap) ===
+  1-zone: n=   3  mean=86.163%  median=90.338%  max=107.769%  min=60.383%
+  2-zone: n=  18  mean=100.105%  median=90.338%  max=217.974%  min=38.723%
+  3-zone: n=  27  mean=101.992%  median=90.338%  max=217.974%  min=38.723%
+  4-zone: n=  81  mean=99.136%  median=89.925%  max=217.974%  min=38.723%
+  5-zone: not applicable
+  6-zone: not applicable
+C:\Ali Computation\pinn\code\heterogeneous\pino_heterogeneous\eval_operator_across_zonations.py:423: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.set_xticks([1, 2, 3, 4, 5, 6]); ax.grid(alpha=0.3); ax.legend(fontsize=8)
+
+Wrote CSVs + zonation_error.png to C:\Ali Computation\pinn\code\heterogeneous\pino_heterogeneous\results\_tmp_smoke_eval
+
+# exit 0 after 0:00:08.685639
