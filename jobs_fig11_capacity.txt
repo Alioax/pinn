@@ -1,0 +1,29 @@
+# jobs_fig11_capacity.txt - new Capacity rows of Figure 11 (v23.8), replacing the two rows
+# trained on the 81 test samples (exp_A_capacity, exp_E_capacity_dense).
+#
+# Run on the Strasbourg PC:   git pull   then   .\run.bat jobs_fig11_capacity.txt
+# (pull first: the runner reads this file before it pulls)
+#
+# Settings of the Sampling and Capacity groups, as in June: four-zone PINO, float32,
+# L-BFGS lr 1, default inner iterations, seed 1234567, June command lines.
+# One setting changed per run. Each June run took about 2 min on the RTX 3090;
+# the whole batch, scoring included, is about 15 min.
+#
+# --- 1. smoke test (seconds; outputs under results/_tmp_*, not committed) ----------
+code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py --design maximin --n-train 20 --epochs 2 --skip-validation-plots --out-dir results/_tmp_smoke_fig11
+#
+# --- 2. reruns of the June Sampling rows with the current code -----------------------
+#     check: C2 near 8.27 % (exp_C), B2 near 10.99 % (exp_B)
+code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py --design maximin --n-train 500 --skip-validation-plots --out-dir results/exp_C2_maximin_N500_rerun
+code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py --design lhc --n-train 500 --skip-validation-plots --out-dir results/exp_B2_lhc_N500_rerun
+#
+# --- 3. number of training samples (maximin, default network) ------------------------
+code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py --design maximin --n-train 100 --skip-validation-plots --out-dir results/exp_C3_maximin_N100
+code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py --design maximin --n-train 250 --skip-validation-plots --out-dir results/exp_C4_maximin_N250
+#
+# --- 4. larger network (preset dense: branch [4,64,64,128], trunk [2,64,64,64,64,128]) ---
+code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py --design maximin --n-train 500 --arch dense --skip-validation-plots --out-dir results/exp_C5_maximin_N500_dense
+#
+# --- 5. scoring: Eq. 19, mean over the 12 output times (as eval_paper_12times) ---------
+#     The June B and C are scored again in the same run: they must match eval_paper_12times.
+code/heterogeneous/pino_heterogeneous/eval_12times.py --exp-dirs results/exp_B_lhc_N500 results/exp_C_maximin_N500 results/exp_B2_lhc_N500_rerun results/exp_C2_maximin_N500_rerun results/exp_C3_maximin_N100 results/exp_C4_maximin_N250 results/exp_C5_maximin_N500_dense --out-dir results/eval_paper_12times_fig11
