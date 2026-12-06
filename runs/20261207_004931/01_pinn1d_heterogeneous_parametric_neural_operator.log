@@ -1,0 +1,86 @@
+# code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py --design grf --n-sensors 101 --n-grf 375 --n-piecewise-per-zones 125 --piecewise-zone-counts 5 --min-zone-frac 0.05 --grf-corr-length 0.05 --grf-grid-n 201 --arch default --dtype float64 --early-stop-patience 150 --seed 1234567 --optimizer soap --soap-epochs 20 --soap-lr 3e-3 --soap-betas 0.95,0.95 --soap-weight-decay 0.01 --soap-precond-freq 100 --skip-validation-plots --out-dir results/_tmp_memcheck_1060
+# started 2026-12-07 00:49:33
+# cwd C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous
+# GPU memory in use before the job: 192 of 3072 MiB
+
+Using GPU: NVIDIA GeForce GTX 1060 3GB (cuda:0, dtype=torch.float64)
+PE (computed) = 0.010368
+design=grf  media_mode=grf  branch_mode=sensor  optimizer=soap  n_train_requested=500  n_corner_anchors=16  arch=default  batch_mode=True
+branch=[101, 16, 16, 32]  trunk=[2, 32, 32, 32, 32]
+results_dir=C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous\results\_tmp_memcheck_1060
+Training: 375 GRF (375@0.05) + 125 piecewise (125 each for zones [5]) = 500 total; K=101 uniform sensors, grid_n=201
+  saved/loaded: C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous\results\_tmp_memcheck_1060\train_grf_cases.npz
+  branch CFL range [0.121338, 0.599968]
+PDE mesh: bulk 50x50x500 (no interface bands in GRF mode)
+COMSOL validation: 81 fixed grid cases from comsol_4zones.txt -> C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous\results\_tmp_memcheck_1060
+run_training=True  run_comsol_validation=True  validate_only=False  skip_validation_plots=True
+SOAP: lr=0.003  betas=(0.95, 0.95)  weight_decay=0.01  precond_freq=100  steps=20
+PDE collocation points: 1,250,000 (bulk 1,250,000, interface 0)
+Collocation mesh plot (pre-train): C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous\results\_tmp_memcheck_1060\pino_heterogeneous_collocation_points.png
+SOAP(lr=0.003, betas=(0.95, 0.95), weight_decay=0.01, precond_freq=100)  epoch_budget=20
+SOAP early stopping: patience=150 steps (no total-loss improvement, rtol=1e-12)
+
+SOAP:   0%|          | 0/20 [? > 00:00][W1207 00:49:47.000000000 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 320864256 bytes (free: 0, total: 3220963328).
+[W1207 00:49:47.000000000 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 320864256 bytes (free: 0, total: 3220963328).
+
+GPU out of memory: PDE points now in 2 chunks (about 625000 points each); same loss and gradient.
+[W1207 00:49:47.000000000 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 161480704 bytes (free: 0, total: 3220963328).
+[W1207 00:49:47.000000000 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 161480704 bytes (free: 0, total: 3220963328).
+
+GPU out of memory: PDE points now in 4 chunks (about 312500 points each); same loss and gradient.
+[W1207 00:49:47.000000000 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 81788928 bytes (free: 0, total: 3220963328).
+[W1207 00:49:47.000000000 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 81788928 bytes (free: 0, total: 3220963328).
+
+GPU out of memory: PDE points now in 8 chunks (about 156250 points each); same loss and gradient.
+
+SOAP:   5%|▌         | 1/20 [01:15 > 00:03]
+SOAP:  10%|█         | 2/20 [00:59 > 00:06]
+SOAP:  15%|█▌        | 3/20 [00:53 > 00:09]
+SOAP:  20%|██        | 4/20 [00:48 > 00:12]
+SOAP:  25%|██▌       | 5/20 [00:44 > 00:15]
+SOAP:  30%|███       | 6/20 [00:41 > 00:18]
+SOAP:  35%|███▌      | 7/20 [00:37 > 00:21]
+SOAP:  40%|████      | 8/20 [00:34 > 00:24]
+SOAP:  45%|████▌     | 9/20 [00:31 > 00:26]
+SOAP:  50%|█████     | 10/20 [00:28 > 00:29]
+SOAP:  55%|█████▌    | 11/20 [00:25 > 00:32]
+SOAP:  60%|██████    | 12/20 [00:22 > 00:35]
+SOAP:  65%|██████▌   | 13/20 [00:20 > 00:38]
+SOAP:  70%|███████   | 14/20 [00:17 > 00:41]
+SOAP:  75%|███████▌  | 15/20 [00:14 > 00:44]
+SOAP:  80%|████████  | 16/20 [00:11 > 00:46]
+SOAP:  85%|████████▌ | 17/20 [00:08 > 00:49]
+SOAP:  90%|█████████ | 18/20 [00:05 > 00:52]
+SOAP:  95%|█████████▌| 19/20 [00:02 > 00:55]
+SOAP: 100%|██████████| 20/20 [00:00 > 00:58]
+SOAP: 100%|██████████| 20/20 [00:00 > 00:58]
+Loss history: C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous\results\_tmp_memcheck_1060\loss_history.csv
+Training saved: C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous\results\_tmp_memcheck_1060\pino_heterogeneous_concentration.png C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous\results\_tmp_memcheck_1060\pino_heterogeneous_loss.png C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous\results\_tmp_memcheck_1060\pino_heterogeneous_model.pt
+COMSOL validation: 81 media -> C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous\results\_tmp_memcheck_1060  (x* collocation n=86)
+
+COMSOL vs PINO:   0%|          | 0/81 [00:00<?, ?it/s]
+COMSOL vs PINO:   7%|▋         | 6/81 [00:00<00:01, 51.31it/s]
+COMSOL vs PINO:  15%|█▍        | 12/81 [00:00<00:01, 52.17it/s]
+COMSOL vs PINO:  22%|██▏       | 18/81 [00:00<00:01, 51.48it/s]
+COMSOL vs PINO:  30%|██▉       | 24/81 [00:00<00:01, 49.42it/s]
+COMSOL vs PINO:  36%|███▌      | 29/81 [00:00<00:01, 49.23it/s]
+COMSOL vs PINO:  42%|████▏     | 34/81 [00:00<00:00, 48.49it/s]
+COMSOL vs PINO:  48%|████▊     | 39/81 [00:00<00:00, 48.06it/s]
+COMSOL vs PINO:  54%|█████▍    | 44/81 [00:00<00:00, 47.92it/s]
+COMSOL vs PINO:  60%|██████    | 49/81 [00:01<00:00, 47.93it/s]
+COMSOL vs PINO:  67%|██████▋   | 54/81 [00:01<00:00, 47.74it/s]
+COMSOL vs PINO:  73%|███████▎  | 59/81 [00:01<00:00, 47.91it/s]
+COMSOL vs PINO:  79%|███████▉  | 64/81 [00:01<00:00, 48.02it/s]
+COMSOL vs PINO:  85%|████████▌ | 69/81 [00:01<00:00, 48.44it/s]
+COMSOL vs PINO:  91%|█████████▏| 74/81 [00:01<00:00, 47.73it/s]
+COMSOL vs PINO:  98%|█████████▊| 79/81 [00:01<00:00, 48.05it/s]
+COMSOL vs PINO: 100%|██████████| 81/81 [00:01<00:00, 48.53it/s]
+COMSOL validation summary: n=81  mean=4.293404e-01  max=1.261073e+00  min=1.863780e-01
+Wrote C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous\results\_tmp_memcheck_1060\comsol_validation_summary.csv
+Run metadata: C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous\results\_tmp_memcheck_1060\run_meta.json
+Wall-clock train: 60.9 s
+Wall-clock validation: 1.7 s
+Wall-clock total: 73.9 s  device=cuda
+
+# peak GPU memory in use during the job: 2188 of 3072 MiB (nvidia-smi, every 5 s)
+# exit 0 after 0:01:19.758814
