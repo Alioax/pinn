@@ -1,9 +1,10 @@
-run 20261207_004931  [unattended, running, 3 of 14 jobs so far]
+run 20261207_004931  [unattended, running, 4 of 14 jobs so far]
 jobs file: jobs_1060.txt
 code: 5095d34
-result: 3 ok, 0 failed, 0 skipped (finished in an earlier run)
+result: 4 ok, 0 failed, 0 skipped (finished in an earlier run)
 
   #          status   elapsed  peak GPU MiB  job
 01              ok   0:01:19          2188  _tmp_memcheck_1060
 02              ok   0:08:02          2746  exp_C3_maximin_N100
 03              ok   0:18:53          1875  exp_C4_maximin_N250
+04              ok   0:36:48          1864  exp_C2_maximin_N500_rerun
