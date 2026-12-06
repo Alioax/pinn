@@ -1,0 +1,8 @@
+run 20261207_002530  [unattended, running, 1 of 14 jobs so far]
+jobs file: jobs_1060.txt
+code: 22b5914
+result: 0 ok, 1 failed, 0 skipped (finished in an earlier run)
+failed: _tmp_memcheck_1060
+
+  #          status   elapsed  peak GPU MiB  job
+01    FAILED(rc=1)   0:00:22          1405  _tmp_memcheck_1060
