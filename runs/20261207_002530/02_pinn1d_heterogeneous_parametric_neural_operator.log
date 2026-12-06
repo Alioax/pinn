@@ -1,0 +1,82 @@
+# code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py --design grf --n-sensors 101 --n-grf 375 --n-piecewise-per-zones 125 --piecewise-zone-counts 5 --min-zone-frac 0.05 --grf-corr-length 0.05 --grf-grid-n 201 --arch default --dtype float64 --early-stop-patience 150 --seed 2234567 --optimizer soap --soap-epochs 25000 --soap-lr 3e-3 --soap-betas 0.95,0.95 --soap-weight-decay 0.01 --soap-precond-freq 100 --skip-validation-plots --out-dir results/exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s2234567
+# started 2026-12-07 00:26:27
+# cwd C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous
+# GPU memory in use before the job: 189 of 3072 MiB
+
+Using GPU: NVIDIA GeForce GTX 1060 3GB (cuda:0, dtype=torch.float64)
+PE (computed) = 0.010368
+design=grf  media_mode=grf  branch_mode=sensor  optimizer=soap  n_train_requested=500  n_corner_anchors=16  arch=default  batch_mode=True
+branch=[101, 16, 16, 32]  trunk=[2, 32, 32, 32, 32]
+results_dir=C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous\results\exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s2234567
+Training: 375 GRF (375@0.05) + 125 piecewise (125 each for zones [5]) = 500 total; K=101 uniform sensors, grid_n=201
+  saved/loaded: C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous\results\exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s2234567\train_grf_cases.npz
+  branch CFL range [0.120411, 0.599945]
+PDE mesh: bulk 50x50x500 (no interface bands in GRF mode)
+COMSOL validation: 81 fixed grid cases from comsol_4zones.txt -> C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous\results\exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s2234567
+run_training=True  run_comsol_validation=True  validate_only=False  skip_validation_plots=True
+SOAP: lr=0.003  betas=(0.95, 0.95)  weight_decay=0.01  precond_freq=100  steps=25000
+PDE collocation points: 1,250,000 (bulk 1,250,000, interface 0)
+Collocation mesh plot (pre-train): C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous\results\exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s2234567\pino_heterogeneous_collocation_points.png
+SOAP(lr=0.003, betas=(0.95, 0.95), weight_decay=0.01, precond_freq=100)  epoch_budget=25000
+SOAP early stopping: patience=150 steps (no total-loss improvement, rtol=1e-12)
+
+SOAP:   0%|          | 0/25000 [? > 00:00][W1207 00:26:41.000000000 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 320864256 bytes (free: 0, total: 3220963328).
+[W1207 00:26:41.000000000 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 320864256 bytes (free: 0, total: 3220963328).
+Traceback (most recent call last):
+  File "C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous\pinn1d_heterogeneous_parametric_neural_operator.py", line 2373, in <module>
+    main()
+    ~~~~^^
+  File "C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous\pinn1d_heterogeneous_parametric_neural_operator.py", line 2314, in main
+    history, training_summary = train_model(
+                                ~~~~~~~~~~~^
+        model,
+        ^^^^^^
+    ...<2 lines>...
+        use_grf_pde=use_grf_pde,
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous\pinn1d_heterogeneous_parametric_neural_operator.py", line 1251, in train_model
+    soap_history, soap_summary = _train_soap(
+                                 ~~~~~~~~~~~^
+        model, tensors, use_grf_pde=use_grf_pde
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous\pinn1d_heterogeneous_parametric_neural_operator.py", line 1046, in _train_soap
+    total_loss, metrics = compute_physics_loss(
+                          ~~~~~~~~~~~~~~~~~~~~^
+        model,
+        ^^^^^^
+        tensors,
+        ^^^^^^^^
+        use_grf_pde=use_grf_pde,
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous\pinn1d_heterogeneous_parametric_neural_operator.py", line 898, in compute_physics_loss
+    c_pde = model_call(
+        model,
+    ...<3 lines>...
+        case_key="case_pde",
+    )
+  File "C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous\pinn1d_heterogeneous_parametric_neural_operator.py", line 331, in model_call
+    return model(
+        x_star,
+    ...<2 lines>...
+        tensors[case_key],
+    )
+  File "C:\Users\elfan\venvs\pinn\Lib\site-packages\torch\nn\modules\module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\elfan\venvs\pinn\Lib\site-packages\torch\nn\modules\module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous\deeponet.py", line 48, in forward
+    n_raw = (b_vec * t_vec).sum(dim=-1, keepdim=True)
+             ~~~~~~^~~~~~~
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 306.00 MiB. GPU 0 has a total capacity of 3.00 GiB of which 0 bytes is free. Process 1820 has 17179869184.00 GiB memory in use. Process 9588 has 17179869184.00 GiB memory in use. Process 11292 has 17179869184.00 GiB memory in use. Process 11420 has 17179869184.00 GiB memory in use. Process 9516 has 17179869184.00 GiB memory in use. Process 13636 has 17179869184.00 GiB memory in use. Process 13484 has 17179869184.00 GiB memory in use. Process 9360 has 17179869184.00 GiB memory in use. Process 1908 has 17179869184.00 GiB memory in use. Process 11256 has 17179869184.00 GiB memory in use. Process 4964 has 17179869184.00 GiB memory in use. Process 1268 has 17179869184.00 GiB memory in use. Process 14412 has 17179869184.00 GiB memory in use. Including non-PyTorch memory, this process has 17179869184.00 GiB memory in use. Of the allocated memory 2.56 GiB is allocated by PyTorch, and 13.79 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+
+SOAP:   0%|          | 0/25000 [? > 00:00]
+
+# peak GPU memory in use during the job: 1325 of 3072 MiB (nvidia-smi, every 5 s)
+# exit 1 after 0:00:14.549856
