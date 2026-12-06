@@ -5,14 +5,30 @@
 # finished (resume after a crash or a restart). Each job runs in its own Python process, so all of
 # its GPU memory and RAM is released when it ends.
 #
-# Time on the GTX 1060 (estimate from the RTX 3090 run times, about 4-5x slower in float64):
-# about 2-3 h per seed run, 15-24 h for the whole batch.
+# GPU memory: when a training step does not fit in the GPU, the training script splits the PDE
+# points into chunks and adds up their gradients (same loss and gradient; doubles the number of
+# chunks after each out-of-memory error). The number used is in each run_meta.json (pde_chunks).
+#
+# Shortest jobs first. Rough times on the GTX 1060 3 GB: Figure 11 runs 0.5-3 h each (larger network
+# last), seed runs 2.5-4 h each; about 20-30 h for the whole batch.
 #
 # --- 0. memory check (a few minutes): full-size 25/75 setup, 20 SOAP epochs, output not committed.
-#     If this job fails with an out-of-memory error, the seed runs below fail the same way.
+#     Its log shows how many chunks the GPU needs and the peak GPU memory.
 code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py --design grf --n-sensors 101 --n-grf 375 --n-piecewise-per-zones 125 --piecewise-zone-counts 5 --min-zone-frac 0.05 --grf-corr-length 0.05 --grf-grid-n 201 --arch default --dtype float64 --early-stop-patience 150 --seed 1234567 --optimizer soap --soap-epochs 20 --soap-lr 3e-3 --soap-betas 0.95,0.95 --soap-weight-decay 0.01 --soap-precond-freq 100 --skip-validation-plots --out-dir results/_tmp_memcheck_1060
 #
-# --- 1. new seeds of the mixed training media, 101 sensors (Figures 15 and 16)
+# --- 1. Figure 11, Capacity rows (lines of jobs_fig11_capacity.txt): four-zone PINO, float32,
+#     L-BFGS lr 1, seed 1234567, one setting changed per run. B2 and C2 rerun the June rows: they show
+#     how close the GTX 1060 comes to the June results on the RTX 3090 (C near 8.27 %, B near 10.99 %).
+code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py --design maximin --n-train 100 --skip-validation-plots --out-dir results/exp_C3_maximin_N100
+code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py --design maximin --n-train 250 --skip-validation-plots --out-dir results/exp_C4_maximin_N250
+code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py --design maximin --n-train 500 --skip-validation-plots --out-dir results/exp_C2_maximin_N500_rerun
+code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py --design lhc --n-train 500 --skip-validation-plots --out-dir results/exp_B2_lhc_N500_rerun
+code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py --design maximin --n-train 500 --arch dense --skip-validation-plots --out-dir results/exp_C5_maximin_N500_dense
+#
+# --- 2. scoring of Figure 11 (the June B and C are scored again in the same run, for comparison)
+code/heterogeneous/pino_heterogeneous/eval_12times.py --skip-missing --exp-dirs results/exp_B_lhc_N500 results/exp_C_maximin_N500 results/exp_B2_lhc_N500_rerun results/exp_C2_maximin_N500_rerun results/exp_C3_maximin_N100 results/exp_C4_maximin_N250 results/exp_C5_maximin_N500_dense --out-dir results/eval_paper_12times_fig11
+#
+# --- 3. new seeds of the mixed training media, 101 sensors (Figures 15 and 16)
 #     Same command as the earlier seeds of each training set (jobs_final.txt); only seed and out-dir change.
 #     25/75 = 25 % zoned / 75 % stochastic (M3, --n-grf 375): seeds 2, 3 and 4 -> four seeds in total
 #     75/25 = 75 % zoned / 25 % stochastic (M1, --n-grf 125): seeds 2 and 3   -> three seeds in total
@@ -25,19 +41,6 @@ code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_ope
 code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py --design grf --n-sensors 101 --n-grf 500 --n-piecewise-per-zones 0 --piecewise-zone-counts 5 --min-zone-frac 0.05 --grf-corr-length 0.05 --grf-grid-n 201 --arch default --dtype float64 --early-stop-patience 150 --seed 4234567 --optimizer soap --soap-epochs 25000 --soap-lr 3e-3 --soap-betas 0.95,0.95 --soap-weight-decay 0.01 --soap-precond-freq 100 --skip-validation-plots --out-dir results/exp_M4_mix100_ell005_K101_N500_default_float64_soap_s4234567
 code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py --design grf --n-sensors 101 --n-grf 375 --n-piecewise-per-zones 125 --piecewise-zone-counts 5 --min-zone-frac 0.05 --grf-corr-length 0.05 --grf-grid-n 201 --arch default --dtype float64 --early-stop-patience 150 --seed 4234567 --optimizer soap --soap-epochs 25000 --soap-lr 3e-3 --soap-betas 0.95,0.95 --soap-weight-decay 0.01 --soap-precond-freq 100 --skip-validation-plots --out-dir results/exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s4234567
 #
-# --- 2. scoring of the six new models on the 633 zoned media (Eq. 19, mean over the 12 output times,
+# --- 4. scoring of the six new models on the 633 zoned media (Eq. 19, mean over the 12 output times,
 #     as results/eval_paper_12times). A model that failed to train is skipped.
 code/heterogeneous/pino_heterogeneous/eval_12times.py --skip-missing --exp-dirs results/exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s2234567 results/exp_M1_mix025_ell005_5z_mzf005_K101_N500_default_float64_soap_s2234567 results/exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s3234567 results/exp_M1_mix025_ell005_5z_mzf005_K101_N500_default_float64_soap_s3234567 results/exp_M4_mix100_ell005_K101_N500_default_float64_soap_s4234567 results/exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s4234567 --out-dir results/eval_paper_12times_seeds_1060
-#
-# --- 3. Figure 11, Capacity rows (lines of jobs_fig11_capacity.txt): four-zone PINO, float32,
-#     L-BFGS lr 1, seed 1234567, one setting changed per run. B2 and C2 rerun the June rows: they show
-#     how close the GTX 1060 comes to the June results on the RTX 3090 (C near 8.27 %, B near 10.99 %).
-#     The larger network needs the most memory and runs last.
-code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py --design maximin --n-train 500 --skip-validation-plots --out-dir results/exp_C2_maximin_N500_rerun
-code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py --design lhc --n-train 500 --skip-validation-plots --out-dir results/exp_B2_lhc_N500_rerun
-code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py --design maximin --n-train 100 --skip-validation-plots --out-dir results/exp_C3_maximin_N100
-code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py --design maximin --n-train 250 --skip-validation-plots --out-dir results/exp_C4_maximin_N250
-code/heterogeneous/pino_heterogeneous/pinn1d_heterogeneous_parametric_neural_operator.py --design maximin --n-train 500 --arch dense --skip-validation-plots --out-dir results/exp_C5_maximin_N500_dense
-#
-# --- 4. scoring of Figure 11 (the June B and C are scored again in the same run, for comparison)
-code/heterogeneous/pino_heterogeneous/eval_12times.py --skip-missing --exp-dirs results/exp_B_lhc_N500 results/exp_C_maximin_N500 results/exp_B2_lhc_N500_rerun results/exp_C2_maximin_N500_rerun results/exp_C3_maximin_N100 results/exp_C4_maximin_N250 results/exp_C5_maximin_N500_dense --out-dir results/eval_paper_12times_fig11

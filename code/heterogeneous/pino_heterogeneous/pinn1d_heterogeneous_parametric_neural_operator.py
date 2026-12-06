@@ -184,6 +184,12 @@ soap_precond_freq = 100
 soap_iso_compute_twin_dir: str | None = None
 soap_probe_epochs = 200
 
+# PDE points per gradient evaluation. The PDE loss is a mean over all collocation points; when the
+# GPU runs out of memory, the points are split into chunks whose gradients are added up (same loss
+# and gradient, only the order of the floating-point sums differs). 1 = all points at once; the
+# number doubles after each out-of-memory error. --pde-chunks sets the starting value.
+pde_chunks = 1
+
 # =============================================================================
 # Plot style
 # =============================================================================
@@ -852,9 +858,6 @@ def build_grf_collocation_tensors(
         "t_pde": torch.tensor(
             t_star_pde_np.reshape(-1, 1), dtype=dtype, device=device, requires_grad=True
         ),
-        "branch_pde": torch.tensor(
-            branch_cfl_from_grf_sensor_u(sensor_pde_np), dtype=dtype, device=device
-        ),
         "u_pde": torch.tensor(u_pde_np, dtype=dtype, device=device),
         "x_ic": torch.tensor(x_star_ic_np.reshape(-1, 1), dtype=dtype, device=device),
         "t_ic": torch.tensor(t_star_ic_np.reshape(-1, 1), dtype=dtype, device=device),
@@ -958,6 +961,156 @@ def compute_physics_loss(
     return total_loss, metrics
 
 
+def _boundary_losses(
+    model: nn.Module,
+    tensors: dict[str, torch.Tensor],
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Initial, inlet and outlet losses, computed as in compute_physics_loss."""
+    c_ic = model_call(
+        model, tensors["x_ic"], tensors["t_ic"], tensors, case_key="case_ic"
+    )
+    c_in = model_call(
+        model, tensors["x_in"], tensors["t_in"], tensors, case_key="case_bc"
+    )
+    c_out = model_call(
+        model, tensors["x_out"], tensors["t_out"], tensors, case_key="case_bc"
+    )
+    if ic_x0_t0_value is not None:
+        if ic_zero_domain_at_t0:
+            ic_target = torch.zeros_like(c_ic)
+            at_inlet_t0 = tensors["x_ic"].squeeze(-1) <= 1e-9
+            ic_target = torch.where(
+                at_inlet_t0.unsqueeze(-1),
+                torch.full_like(c_ic, ic_x0_t0_value),
+                ic_target,
+            )
+            ic_loss = torch.mean((c_ic - ic_target) ** 2)
+        else:
+            at_inlet_t0 = tensors["x_ic"].squeeze(-1) <= 1e-9
+            c_ic_inlet = c_ic[at_inlet_t0]
+            ic_loss = torch.mean((c_ic_inlet - ic_x0_t0_value) ** 2)
+    else:
+        ic_loss = torch.mean((c_ic - 0.0) ** 2)
+    inlet_loss = torch.mean((c_in - 1.0) ** 2)
+    outlet_loss = torch.mean((c_out - 0.0) ** 2)
+    return ic_loss, inlet_loss, outlet_loss
+
+
+def _physics_loss_backward_chunked(
+    model: nn.Module,
+    tensors: dict[str, torch.Tensor],
+    *,
+    use_grf_pde: bool,
+    chunks: int,
+) -> tuple[torch.Tensor, tuple[float, ...]]:
+    """Same loss and gradient as compute_physics_loss(...) followed by .backward(), with the
+    PDE points split into `chunks` contiguous parts. The PDE loss is a mean over all N points,
+    so each part adds sum(residual**2) / N; its gradient is accumulated by its own backward
+    pass and its graph is freed before the next part. Returns (total loss without graph, metrics)."""
+    x_all = tensors["x_pde"]
+    n_pts = int(x_all.shape[0])
+    bounds = np.linspace(0, n_pts, chunks + 1).round().astype(np.int64)
+    pde_sq_sum = torch.zeros((), dtype=x_all.dtype, device=x_all.device)
+    for a, b in zip(bounds[:-1].tolist(), bounds[1:].tolist()):
+        if b <= a:
+            continue
+        x_c = x_all[a:b].detach().requires_grad_(True)
+        t_c = tensors["t_pde"][a:b].detach().requires_grad_(True)
+        c_pde = model(x_c, t_c, tensors["branch_unique"], tensors["case_pde"][a:b])
+        dC_dt = gradients(c_pde, t_c)
+        dC_dx = gradients(c_pde, x_c)
+        d2C_dx2 = gradients(dC_dx, x_c)
+        if use_grf_pde:
+            cfl_local = cfl_from_u(tensors["u_pde"][a:b], l_m=L, t_max_d=T_MAX)
+        else:
+            cfl_local = piecewise_cfl_from_branch(
+                x_c, tensors["u_pde"][a:b], l_m=L, t_max_d=T_MAX
+            )
+        residual = dC_dt + cfl_local * dC_dx - PE * d2C_dx2
+        sq_sum = torch.sum(residual**2)
+        (weight_pde * (sq_sum / n_pts)).backward()
+        pde_sq_sum += sq_sum.detach()
+        del c_pde, dC_dt, dC_dx, d2C_dx2, cfl_local, residual, sq_sum
+    pde_loss = pde_sq_sum / n_pts
+    ic_loss, inlet_loss, outlet_loss = _boundary_losses(model, tensors)
+    (
+        weight_ic * ic_loss
+        + weight_inlet_bc * inlet_loss
+        + weight_outlet_bc * outlet_loss
+    ).backward()
+    total_loss = (
+        weight_pde * pde_loss
+        + weight_ic * ic_loss.detach()
+        + weight_inlet_bc * inlet_loss.detach()
+        + weight_outlet_bc * outlet_loss.detach()
+    )
+    metrics = (
+        total_loss.item(),
+        pde_loss.item(),
+        ic_loss.item(),
+        inlet_loss.item(),
+        outlet_loss.item(),
+    )
+    return total_loss, metrics
+
+
+def _loss_and_grad_once(
+    model: nn.Module,
+    tensors: dict[str, torch.Tensor],
+    *,
+    use_grf_pde: bool,
+    chunks: int,
+) -> tuple[torch.Tensor, tuple[float, ...]]:
+    if chunks <= 1:
+        total_loss, metrics = compute_physics_loss(model, tensors, use_grf_pde=use_grf_pde)
+        total_loss.backward()
+        return total_loss, metrics
+    return _physics_loss_backward_chunked(
+        model, tensors, use_grf_pde=use_grf_pde, chunks=chunks
+    )
+
+
+def _is_out_of_memory(err: BaseException) -> bool:
+    msg = str(err).lower()
+    return "out of memory" in msg or "alloc_failed" in msg
+
+
+def loss_and_grad(
+    model: nn.Module,
+    tensors: dict[str, torch.Tensor],
+    *,
+    use_grf_pde: bool,
+) -> tuple[torch.Tensor, tuple[float, ...]]:
+    """Total loss and metrics, with the gradient accumulated in the parameters' .grad.
+
+    With pde_chunks == 1 this is exactly compute_physics_loss(...) followed by .backward().
+    If the GPU runs out of memory, the partial gradient is dropped, the number of chunks is
+    doubled and the same loss and gradient are computed again at the same parameters, so the
+    optimizer never sees the failed attempt."""
+    global pde_chunks
+    n_pts = int(tensors["x_pde"].shape[0])
+    while True:
+        try:
+            return _loss_and_grad_once(
+                model, tensors, use_grf_pde=use_grf_pde, chunks=pde_chunks
+            )
+        except RuntimeError as err:
+            if not (tensors["x_pde"].is_cuda and _is_out_of_memory(err)) or pde_chunks >= n_pts:
+                raise
+        # Outside the except block, so the failed attempt's tensors are released.
+        for prm in model.parameters():
+            prm.grad = None
+        tensors["x_pde"].grad = None
+        tensors["t_pde"].grad = None
+        torch.cuda.empty_cache()
+        pde_chunks = min(pde_chunks * 2, n_pts)
+        print(
+            f"\nGPU out of memory: PDE points now in {pde_chunks} chunks "
+            f"(about {n_pts // pde_chunks} points each); same loss and gradient.",
+            flush=True,
+        )
+
+
 def _loss_improved(current: float, best: float, *, rtol: float, atol: float) -> bool:
     if not np.isfinite(best):
         return True
@@ -1043,12 +1196,11 @@ def _train_soap(
     while epoch < epoch_limit:
         model.train()
         optimizer.zero_grad(set_to_none=True)
-        total_loss, metrics = compute_physics_loss(
+        total_loss, metrics = loss_and_grad(
             model,
             tensors,
             use_grf_pde=use_grf_pde,
         )
-        total_loss.backward()
         optimizer.step()
         grad_evals += 1
         history.append(list(metrics))
@@ -1139,12 +1291,11 @@ def _train_lbfgs(
         nonlocal grad_evals
         grad_evals += 1
         optimizer.zero_grad(set_to_none=True)
-        total_loss, metrics = compute_physics_loss(
+        total_loss, metrics = loss_and_grad(
             model,
             tensors,
             use_grf_pde=use_grf_pde,
         )
-        total_loss.backward()
         closure.latest = metrics
         return total_loss
 
@@ -1211,12 +1362,11 @@ def _train_adam(
     for _epoch in t_bar:
         model.train()
         optimizer.zero_grad(set_to_none=True)
-        total_loss, metrics = compute_physics_loss(
+        total_loss, metrics = loss_and_grad(
             model,
             tensors,
             use_grf_pde=use_grf_pde,
         )
-        total_loss.backward()
         optimizer.step()
         history.append(list(metrics))
         best_loss = min(best_loss, float(metrics[0]))
@@ -1269,6 +1419,7 @@ def train_model(
     elif history:
         summary["best_total_loss"] = summary.get("best_total_loss_adam", float("inf"))
 
+    summary["pde_chunks"] = pde_chunks
     return history, summary
 
 
@@ -1673,6 +1824,17 @@ def parse_cli() -> argparse.Namespace:
         default=None,
         help="RNG seed for training media and torch/numpy (default 1234567).",
     )
+    parser.add_argument(
+        "--pde-chunks",
+        type=int,
+        default=None,
+        metavar="N",
+        help=(
+            "Start with the PDE points in N chunks per gradient (default 1 = all at once). "
+            "Doubles by itself when the GPU runs out of memory; the loss and gradient are "
+            "the same for any N."
+        ),
+    )
     return parser.parse_args()
 
 
@@ -1830,7 +1992,7 @@ def apply_cli(args: argparse.Namespace) -> None:
     global branch_mode, n_piecewise_per_zone_list
     global optimizer_mode, num_epochs_soap, soap_lr, soap_betas, soap_weight_decay
     global soap_precond_freq, num_epochs_lbfgs, seed
-    global soap_iso_compute_twin_dir, soap_probe_epochs
+    global soap_iso_compute_twin_dir, soap_probe_epochs, pde_chunks
 
     if args.reload_train_cases:
         reload_lhc_train_cases = True
@@ -1979,6 +2141,9 @@ def apply_cli(args: argparse.Namespace) -> None:
 
     if args.seed is not None:
         seed = args.seed
+
+    if args.pde_chunks is not None:
+        pde_chunks = max(1, args.pde_chunks)
 
     if args.optimizer is not None:
         optimizer_mode = args.optimizer
