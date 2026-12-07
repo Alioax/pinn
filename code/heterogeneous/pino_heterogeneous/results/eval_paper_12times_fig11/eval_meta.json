@@ -1,0 +1,38 @@
+{
+  "created": "2026-12-07T04:35:14",
+  "device": "NVIDIA GeForce GTX 1060 3GB",
+  "error": "relative L2 (Eq. 19) at the reference positions, mean over the output times",
+  "times_d": [
+    100.0,
+    200.0,
+    300.0,
+    400.0,
+    500.0,
+    600.0,
+    700.0,
+    800.0,
+    900.0,
+    1000.0,
+    1100.0,
+    1200.0
+  ],
+  "models": {
+    "exp_B_lhc_N500": "C:\\.Ali Remote Computation\\pinn\\code\\heterogeneous\\pino_heterogeneous\\results\\exp_B_lhc_N500",
+    "exp_C_maximin_N500": "C:\\.Ali Remote Computation\\pinn\\code\\heterogeneous\\pino_heterogeneous\\results\\exp_C_maximin_N500",
+    "exp_B2_lhc_N500_rerun": "C:\\.Ali Remote Computation\\pinn\\code\\heterogeneous\\pino_heterogeneous\\results\\exp_B2_lhc_N500_rerun",
+    "exp_C2_maximin_N500_rerun": "C:\\.Ali Remote Computation\\pinn\\code\\heterogeneous\\pino_heterogeneous\\results\\exp_C2_maximin_N500_rerun",
+    "exp_C3_maximin_N100": "C:\\.Ali Remote Computation\\pinn\\code\\heterogeneous\\pino_heterogeneous\\results\\exp_C3_maximin_N100",
+    "exp_C4_maximin_N250": "C:\\.Ali Remote Computation\\pinn\\code\\heterogeneous\\pino_heterogeneous\\results\\exp_C4_maximin_N250",
+    "exp_C5_maximin_N500_dense": "C:\\.Ali Remote Computation\\pinn\\code\\heterogeneous\\pino_heterogeneous\\results\\exp_C5_maximin_N500_dense"
+  },
+  "kinds": {
+    "exp_B_lhc_N500": "four_zone_operator",
+    "exp_C_maximin_N500": "four_zone_operator",
+    "exp_B2_lhc_N500_rerun": "four_zone_operator",
+    "exp_C2_maximin_N500_rerun": "four_zone_operator",
+    "exp_C3_maximin_N100": "four_zone_operator",
+    "exp_C4_maximin_N250": "four_zone_operator",
+    "exp_C5_maximin_N500_dense": "four_zone_operator"
+  },
+  "skipped": []
+}

@@ -1,0 +1,66 @@
+# code/heterogeneous/pino_heterogeneous/eval_12times.py --skip-missing --exp-dirs results/exp_B_lhc_N500 results/exp_C_maximin_N500 results/exp_B2_lhc_N500_rerun results/exp_C2_maximin_N500_rerun results/exp_C3_maximin_N100 results/exp_C4_maximin_N250 results/exp_C5_maximin_N500_dense --out-dir results/eval_paper_12times_fig11
+# started 2026-12-07 04:34:58
+# cwd C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous
+# GPU memory in use before the job: 144 of 3072 MiB
+
+
+=== exp_B_lhc_N500  (four_zone_operator, dir=exp_B_lhc_N500) ===
+  1-zone: n=   3  mean=10.248%  median= 8.554%  max=15.447%  min= 6.743%
+  2-zone: n=  18  mean=11.221%  median=10.290%  max=19.041%  min= 6.796%
+  3-zone: n=  27  mean=11.496%  median=11.620%  max=19.041%  min= 6.796%
+  4-zone: n=  81  mean=10.988%  median=10.991%  max=19.041%  min= 6.622%
+  5-zone: not applicable
+  6-zone: not applicable
+
+=== exp_C_maximin_N500  (four_zone_operator, dir=exp_C_maximin_N500) ===
+  1-zone: n=   3  mean= 6.880%  median= 6.456%  max= 8.073%  min= 6.110%
+  2-zone: n=  18  mean= 8.000%  median= 7.415%  max=14.245%  min= 5.173%
+  3-zone: n=  27  mean= 9.024%  median= 8.088%  max=18.355%  min= 5.173%
+  4-zone: n=  81  mean= 9.154%  median= 8.265%  max=18.355%  min= 4.856%
+  5-zone: not applicable
+  6-zone: not applicable
+
+=== exp_B2_lhc_N500_rerun  (four_zone_operator, dir=exp_B2_lhc_N500_rerun) ===
+  1-zone: n=   3  mean= 8.258%  median= 7.480%  max=10.364%  min= 6.929%
+  2-zone: n=  18  mean= 9.718%  median= 8.754%  max=17.889%  min= 5.712%
+  3-zone: n=  27  mean=10.769%  median=10.357%  max=17.889%  min= 5.712%
+  4-zone: n=  81  mean=10.443%  median= 9.767%  max=17.889%  min= 5.712%
+  5-zone: not applicable
+  6-zone: not applicable
+
+=== exp_C2_maximin_N500_rerun  (four_zone_operator, dir=exp_C2_maximin_N500_rerun) ===
+  1-zone: n=   3  mean= 8.336%  median= 8.413%  max= 9.077%  min= 7.519%
+  2-zone: n=  18  mean= 9.706%  median= 9.036%  max=18.865%  min= 6.522%
+  3-zone: n=  27  mean=10.506%  median= 9.868%  max=18.865%  min= 6.522%
+  4-zone: n=  81  mean=10.196%  median= 9.534%  max=18.865%  min= 6.330%
+  5-zone: not applicable
+  6-zone: not applicable
+
+=== exp_C3_maximin_N100  (four_zone_operator, dir=exp_C3_maximin_N100) ===
+  1-zone: n=   3  mean=11.257%  median= 8.745%  max=17.643%  min= 7.383%
+  2-zone: n=  18  mean=12.280%  median=10.694%  max=21.587%  min= 7.488%
+  3-zone: n=  27  mean=12.368%  median=11.984%  max=21.587%  min= 7.488%
+  4-zone: n=  81  mean=11.759%  median=11.126%  max=21.587%  min= 7.488%
+  5-zone: not applicable
+  6-zone: not applicable
+
+=== exp_C4_maximin_N250  (four_zone_operator, dir=exp_C4_maximin_N250) ===
+  1-zone: n=   3  mean= 9.431%  median= 7.134%  max=15.185%  min= 5.975%
+  2-zone: n=  18  mean=10.960%  median=10.139%  max=23.354%  min= 6.086%
+  3-zone: n=  27  mean=11.991%  median=12.247%  max=23.354%  min= 6.086%
+  4-zone: n=  81  mean=11.165%  median=10.856%  max=23.354%  min= 6.086%
+  5-zone: not applicable
+  6-zone: not applicable
+
+=== exp_C5_maximin_N500_dense  (four_zone_operator, dir=exp_C5_maximin_N500_dense) ===
+  1-zone: n=   3  mean= 7.177%  median= 6.040%  max= 9.638%  min= 5.851%
+  2-zone: n=  18  mean= 8.069%  median= 7.967%  max=11.193%  min= 4.751%
+  3-zone: n=  27  mean= 9.442%  median= 8.945%  max=22.761%  min= 4.751%
+  4-zone: n=  81  mean= 9.094%  median= 8.516%  max=22.761%  min= 4.751%
+  5-zone: not applicable
+  6-zone: not applicable
+
+Wrote CSVs + zonation_error.png to C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous\results\eval_paper_12times_fig11
+
+# peak GPU memory in use during the job: 243 of 3072 MiB (nvidia-smi, every 5 s)
+# exit 0 after 0:00:16.363130
