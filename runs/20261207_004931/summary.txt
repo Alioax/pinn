@@ -1,7 +1,7 @@
-run 20261207_004931  [unattended, running, 7 of 14 jobs so far]
+run 20261207_004931  [unattended, running, 8 of 14 jobs so far]
 jobs file: jobs_1060.txt
 code: 5095d34
-result: 7 ok, 0 failed, 0 skipped (finished in an earlier run)
+result: 8 ok, 0 failed, 0 skipped (finished in an earlier run)
 
   #          status   elapsed  peak GPU MiB  job
 01              ok   0:01:19          2188  _tmp_memcheck_1060
@@ -11,3 +11,4 @@ result: 7 ok, 0 failed, 0 skipped (finished in an earlier run)
 05              ok   0:36:48          1851  exp_B2_lhc_N500_rerun
 06              ok   1:59:54          2565  exp_C5_maximin_N500_dense
 07              ok   0:00:16           243  eval_paper_12times_fig11
+08              ok   3:00:35          2141  exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s2234567
