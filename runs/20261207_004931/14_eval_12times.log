@@ -1,0 +1,58 @@
+# code/heterogeneous/pino_heterogeneous/eval_12times.py --skip-missing --exp-dirs results/exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s2234567 results/exp_M1_mix025_ell005_5z_mzf005_K101_N500_default_float64_soap_s2234567 results/exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s3234567 results/exp_M1_mix025_ell005_5z_mzf005_K101_N500_default_float64_soap_s3234567 results/exp_M4_mix100_ell005_K101_N500_default_float64_soap_s4234567 results/exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s4234567 --out-dir results/eval_paper_12times_seeds_1060
+# started 2026-12-07 22:45:49
+# cwd C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous
+# GPU memory in use before the job: 693 of 3072 MiB
+
+
+=== exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s2234567  (sensor, dir=exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s2234567) ===
+  1-zone: n=   3  mean= 2.877%  median= 1.750%  max= 5.838%  min= 1.044%
+  2-zone: n=  36  mean= 3.904%  median= 2.555%  max=28.415%  min= 1.211%
+  3-zone: n=  54  mean= 5.469%  median= 2.917%  max=66.341%  min= 1.211%
+  4-zone: n=  81  mean= 3.685%  median= 2.781%  max=28.415%  min= 0.949%
+  5-zone: n= 243  mean=10.055%  median= 3.613%  max=195.256%  min= 1.114%
+  6-zone: n= 216  mean= 3.465%  median= 2.725%  max=13.465%  min= 1.038%
+
+=== exp_M1_mix025_ell005_5z_mzf005_K101_N500_default_float64_soap_s2234567  (sensor, dir=exp_M1_mix025_ell005_5z_mzf005_K101_N500_default_float64_soap_s2234567) ===
+  1-zone: n=   3  mean= 2.322%  median= 1.410%  max= 4.573%  min= 0.982%
+  2-zone: n=  36  mean= 2.287%  median= 1.998%  max= 5.006%  min= 0.892%
+  3-zone: n=  54  mean= 2.777%  median= 2.337%  max= 8.565%  min= 1.004%
+  4-zone: n=  81  mean= 2.508%  median= 2.231%  max= 8.565%  min= 0.934%
+  5-zone: n= 243  mean= 3.453%  median= 2.400%  max=39.878%  min= 0.968%
+  6-zone: n= 216  mean= 3.140%  median= 2.125%  max=30.068%  min= 0.851%
+
+=== exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s3234567  (sensor, dir=exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s3234567) ===
+  1-zone: n=   3  mean= 2.325%  median= 1.737%  max= 4.578%  min= 0.659%
+  2-zone: n=  36  mean= 2.211%  median= 1.886%  max= 4.619%  min= 0.822%
+  3-zone: n=  54  mean= 2.508%  median= 2.247%  max= 5.127%  min= 0.822%
+  4-zone: n=  81  mean= 2.489%  median= 2.293%  max= 5.210%  min= 0.858%
+  5-zone: n= 243  mean= 3.224%  median= 2.569%  max=13.062%  min= 0.877%
+  6-zone: n= 216  mean= 2.189%  median= 1.997%  max= 4.838%  min= 0.908%
+
+=== exp_M1_mix025_ell005_5z_mzf005_K101_N500_default_float64_soap_s3234567  (sensor, dir=exp_M1_mix025_ell005_5z_mzf005_K101_N500_default_float64_soap_s3234567) ===
+  1-zone: n=   3  mean= 1.435%  median= 1.269%  max= 2.298%  min= 0.738%
+  2-zone: n=  36  mean= 1.839%  median= 1.526%  max= 4.529%  min= 0.934%
+  3-zone: n=  54  mean= 2.350%  median= 2.181%  max= 6.319%  min= 0.934%
+  4-zone: n=  81  mean= 2.099%  median= 1.901%  max= 5.677%  min= 0.891%
+  5-zone: n= 243  mean= 2.908%  median= 2.391%  max= 9.255%  min= 0.876%
+  6-zone: n= 216  mean= 8.449%  median= 2.408%  max=242.981%  min= 0.831%
+
+=== exp_M4_mix100_ell005_K101_N500_default_float64_soap_s4234567  (sensor, dir=exp_M4_mix100_ell005_K101_N500_default_float64_soap_s4234567) ===
+  1-zone: n=   3  mean= 3.625%  median= 2.024%  max= 7.994%  min= 0.858%
+  2-zone: n=  36  mean= 4.738%  median= 3.705%  max=15.328%  min= 1.066%
+  3-zone: n=  54  mean= 6.910%  median= 5.746%  max=19.877%  min= 1.066%
+  4-zone: n=  81  mean= 8.923%  median= 6.601%  max=109.712%  min= 1.067%
+  5-zone: n= 243  mean=10.046%  median= 7.454%  max=57.398%  min= 1.067%
+  6-zone: n= 216  mean= 9.275%  median= 6.208%  max=58.638%  min= 1.430%
+
+=== exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s4234567  (sensor, dir=exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s4234567) ===
+  1-zone: n=   3  mean= 3.031%  median= 2.480%  max= 5.860%  min= 0.753%
+  2-zone: n=  36  mean= 2.588%  median= 2.299%  max= 5.893%  min= 0.924%
+  3-zone: n=  54  mean= 2.572%  median= 1.942%  max= 6.455%  min= 0.924%
+  4-zone: n=  81  mean= 2.605%  median= 1.963%  max= 7.766%  min= 0.924%
+  5-zone: n= 243  mean= 3.246%  median= 2.837%  max=15.702%  min= 0.924%
+  6-zone: n= 216  mean= 2.683%  median= 2.204%  max=11.456%  min= 0.841%
+
+Wrote CSVs + zonation_error.png to C:\.Ali Remote Computation\pinn\code\heterogeneous\pino_heterogeneous\results\eval_paper_12times_seeds_1060
+
+# peak GPU memory in use during the job: 800 of 3072 MiB (nvidia-smi, every 5 s)
+# exit 0 after 0:00:58.717352

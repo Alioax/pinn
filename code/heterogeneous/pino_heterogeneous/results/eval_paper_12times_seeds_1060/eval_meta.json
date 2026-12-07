@@ -1,0 +1,36 @@
+{
+  "created": "2026-12-07T22:46:47",
+  "device": "NVIDIA GeForce GTX 1060 3GB",
+  "error": "relative L2 (Eq. 19) at the reference positions, mean over the output times",
+  "times_d": [
+    100.0,
+    200.0,
+    300.0,
+    400.0,
+    500.0,
+    600.0,
+    700.0,
+    800.0,
+    900.0,
+    1000.0,
+    1100.0,
+    1200.0
+  ],
+  "models": {
+    "exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s2234567": "C:\\.Ali Remote Computation\\pinn\\code\\heterogeneous\\pino_heterogeneous\\results\\exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s2234567",
+    "exp_M1_mix025_ell005_5z_mzf005_K101_N500_default_float64_soap_s2234567": "C:\\.Ali Remote Computation\\pinn\\code\\heterogeneous\\pino_heterogeneous\\results\\exp_M1_mix025_ell005_5z_mzf005_K101_N500_default_float64_soap_s2234567",
+    "exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s3234567": "C:\\.Ali Remote Computation\\pinn\\code\\heterogeneous\\pino_heterogeneous\\results\\exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s3234567",
+    "exp_M1_mix025_ell005_5z_mzf005_K101_N500_default_float64_soap_s3234567": "C:\\.Ali Remote Computation\\pinn\\code\\heterogeneous\\pino_heterogeneous\\results\\exp_M1_mix025_ell005_5z_mzf005_K101_N500_default_float64_soap_s3234567",
+    "exp_M4_mix100_ell005_K101_N500_default_float64_soap_s4234567": "C:\\.Ali Remote Computation\\pinn\\code\\heterogeneous\\pino_heterogeneous\\results\\exp_M4_mix100_ell005_K101_N500_default_float64_soap_s4234567",
+    "exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s4234567": "C:\\.Ali Remote Computation\\pinn\\code\\heterogeneous\\pino_heterogeneous\\results\\exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s4234567"
+  },
+  "kinds": {
+    "exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s2234567": "sensor",
+    "exp_M1_mix025_ell005_5z_mzf005_K101_N500_default_float64_soap_s2234567": "sensor",
+    "exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s3234567": "sensor",
+    "exp_M1_mix025_ell005_5z_mzf005_K101_N500_default_float64_soap_s3234567": "sensor",
+    "exp_M4_mix100_ell005_K101_N500_default_float64_soap_s4234567": "sensor",
+    "exp_M3_mix075_ell005_5z_mzf005_K101_N500_default_float64_soap_s4234567": "sensor"
+  },
+  "skipped": []
+}
