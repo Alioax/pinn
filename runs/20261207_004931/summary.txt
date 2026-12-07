@@ -1,4 +1,4 @@
-run 20261207_004931  [unattended, running, 14 of 14 jobs so far]
+run 20261207_004931  [unattended, finished]
 jobs file: jobs_1060.txt
 code: 5095d34
 result: 14 ok, 0 failed, 0 skipped (finished in an earlier run)
